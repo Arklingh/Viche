@@ -8,6 +8,7 @@
     "frontend:css": "node crates/viche-frontend/tools/build_css.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/onest": "5.3.2",
     "circomlibjs": "0.1.7",
     "cross-env": "^10.1.0",
     "esbuild": "0.25.10",
@@ -17,6 +18,7 @@
   "comments": {
     "circomlibjs/snarkjs": "Pinned exactly, without a caret, on purpose. These are not build helpers - their bytes are vendored verbatim into crates/viche-frontend/public/vendor/ and shipped to voters' browsers, where they handle the voter's secret in cleartext. crates/viche-frontend/tools/vendor.mjs re-asserts both versions and refuses to run against a different node_modules. See public/vendor/VENDOR.md.",
     "esbuild": "Pinned exactly because it produces one of those shipped files (the circomlibjs Poseidon bundle); a different esbuild emits different bytes and `make frontend-vendor-check` would report drift.",
-    "tailwindcss": "Pinned exactly so the generated stylesheet is reproducible. Replaces the cdn.tailwindcss.com play CDN, which shipped a runtime JIT compiler incompatible with a strict CSP."
+    "tailwindcss": "Pinned exactly so the generated stylesheet is reproducible. Replaces the cdn.tailwindcss.com play CDN, which shipped a runtime JIT compiler incompatible with a strict CSP.",
+    "@fontsource-variable/onest": "Pinned exactly: two of its woff2 files are copied verbatim into crates/viche-frontend/public/fonts/onest/ (the CSP is font-src self, so the UI font must be served same-origin). See that folder's README.md."
   }
 }

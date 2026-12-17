@@ -36,9 +36,9 @@ pub fn SecretBackupPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
     let is_busy = move || secret.get().busy;
 
     view! {
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mt-6">
-            <h3 class="text-sm font-medium text-slate-300 mb-1">"Your voting secret"</h3>
-            <p class="text-xs text-slate-500 mb-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mt-6">
+            <h3 class="text-base font-bold text-ink mb-1">"Your voting secret"</h3>
+            <p class="text-xs text-slate-600 mb-4">
                 "This value is your ballot. Anyone who has it can vote as you; if you lose it "
                 "and cannot re-derive it, your registration is dead weight and your vote is "
                 "gone. Back it up."
@@ -47,7 +47,7 @@ pub fn SecretBackupPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
             {move || {
                 if wallet.get().address.is_none() {
                     return view! {
-                        <div class="text-slate-400 text-sm">
+                        <div class="text-slate-600 text-sm">
                             "Connect your wallet to view or restore your voting secret."
                         </div>
                     }.into_view();
@@ -67,20 +67,20 @@ pub fn SecretBackupPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                             // The banner that exists because the old code did
                             // `let _ = local_storage_set(...)`. A failed cache
                             // write is now impossible to miss.
-                            <div class="mb-4 p-3 rounded-lg bg-amber-900/30 border border-amber-700 text-amber-100 text-sm">
+                            <div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm">
                                 <strong class="block mb-1">"Your secret was not saved in this browser."</strong>
                                 {w}
                             </div>
                         })}
 
                         {s.error.clone().map(|e| view! {
-                            <div class="mb-4 p-3 rounded-lg bg-red-900/30 border border-red-800 text-red-200 text-sm">
+                            <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
                                 {e}
                             </div>
                         })}
 
                         {s.notice.clone().map(|n| view! {
-                            <div class="mb-4 p-3 rounded-lg bg-emerald-900/30 border border-emerald-800 text-emerald-200 text-sm">
+                            <div class="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
                                 {n}
                             </div>
                         })}
@@ -88,7 +88,7 @@ pub fn SecretBackupPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                         {match s.value.clone() {
                             None => view! {
                                 <button
-                                    class="w-full py-3 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition"
+                                    class="w-full min-h-[52px] rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold transition"
                                     disabled=is_busy()
                                     on:click=move |_: MouseEvent| {
                                         crate::actions::load_secret(load_signals.clone());
@@ -113,23 +113,23 @@ pub fn SecretBackupPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                             <MigrateBox signals=migrate_signals.clone() busy=is_busy() />
                         })}
 
-                        <div class="mt-6 pt-6 border-t border-slate-800">
-                            <label class="block text-xs text-slate-400 mb-1">
+                        <div class="mt-6 pt-6 border-t border-slate-200">
+                            <label class="block text-xs text-slate-600 mb-1">
                                 "Restore from a backup"
                             </label>
-                            <p class="text-xs text-slate-500 mb-2">
+                            <p class="text-xs text-slate-600 mb-2">
                                 "Paste an exported backup (or a bare secret value). This replaces "
                                 "the secret cached for the connected account."
                             </p>
                             <textarea
-                                class="w-full mb-2 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono h-24"
+                                class="w-full mb-2 px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-xs font-mono h-24"
                                 placeholder="{ \"viche_backup\": 1, ... }"
                                 prop:value=import_input
                                 on:input=move |ev| import_input.set(event_target_value(&ev))
                             ></textarea>
                             <div class="flex items-center gap-3">
                                 <button
-                                    class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+                                    class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                                     disabled=is_busy()
                                     on:click=move |_: MouseEvent| {
                                         crate::actions::import_secret(
@@ -142,7 +142,7 @@ pub fn SecretBackupPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                                     "Import secret"
                                 </button>
                                 <button
-                                    class="text-xs px-3 py-1.5 rounded-lg border border-red-800 text-red-300 hover:bg-red-900/30 disabled:opacity-40"
+                                    class="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-40"
                                     disabled=is_busy()
                                     on:click=move |_: MouseEvent| {
                                         crate::actions::forget_secret(forget_signals.clone());
@@ -166,7 +166,7 @@ fn ProvenanceNotice(origin: Option<SecretOrigin>) -> impl IntoView {
     view! {
         {move || match origin {
             None => view! {
-                <div class="mb-4 p-3 rounded-lg bg-slate-800/60 border border-slate-700 text-slate-300 text-sm">
+                <div class="mb-4 p-3 rounded-lg bg-paper border border-slate-300 text-slate-700 text-sm">
                     "Not unlocked yet this session."
                 </div>
             }.into_view(),
@@ -174,9 +174,9 @@ fn ProvenanceNotice(origin: Option<SecretOrigin>) -> impl IntoView {
                 // Only the wallet-derived case is safe to present calmly:
                 // the others are one cleared browser away from being gone.
                 let classes = if o.is_recoverable_from_wallet() {
-                    "mb-4 p-3 rounded-lg bg-slate-800/60 border border-slate-700 text-slate-300 text-sm"
+                    "mb-4 p-3 rounded-lg bg-paper border border-slate-300 text-slate-700 text-sm"
                 } else {
-                    "mb-4 p-3 rounded-lg bg-amber-900/30 border border-amber-700 text-amber-100 text-sm"
+                    "mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm"
                 };
                 let title = match o {
                     SecretOrigin::WalletDerivedV1 => "Wallet-derived secret",
@@ -221,9 +221,9 @@ fn ExportBox(#[prop(into)] signals: AppSignals, address: String) -> impl IntoVie
     view! {
         <div>
             <div class="flex items-center justify-between mb-2">
-                <label class="block text-xs text-slate-400">"Backup"</label>
+                <label class="block text-xs text-slate-600">"Backup"</label>
                 <button
-                    class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+                    class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100"
                     on:click=move |_: MouseEvent| {
                         secret.update(|s| s.revealed = !s.revealed);
                     }
@@ -236,11 +236,11 @@ fn ExportBox(#[prop(into)] signals: AppSignals, address: String) -> impl IntoVie
                 view! {
                     <div>
                         <textarea
-                            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono h-36"
+                            class="w-full px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-xs font-mono h-36"
                             readonly=true
                             prop:value=blob()
                         ></textarea>
-                        <p class="text-xs text-amber-200/80 mt-2">
+                        <p class="text-xs text-amber-700 mt-2">
                             "Store this in a password manager. Do not paste it into a chat, an "
                             "email, or any site that is not Viche - it is enough on its own to "
                             "cast your ballot."
@@ -249,7 +249,7 @@ fn ExportBox(#[prop(into)] signals: AppSignals, address: String) -> impl IntoVie
                 }.into_view()
             } else {
                 view! {
-                    <div class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-500">
+                    <div class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-xs font-mono text-slate-600">
                         "\u{2022}".repeat(48)
                     </div>
                 }.into_view()
@@ -263,8 +263,8 @@ fn ExportBox(#[prop(into)] signals: AppSignals, address: String) -> impl IntoVie
 #[component]
 fn MigrateBox(#[prop(into)] signals: AppSignals, busy: bool) -> impl IntoView {
     view! {
-        <div class="mt-6 p-3 rounded-lg bg-slate-800/60 border border-slate-700">
-            <p class="text-xs text-slate-300 mb-2">
+        <div class="mt-6 p-3 rounded-lg bg-paper border border-slate-300">
+            <p class="text-xs text-slate-700 mb-2">
                 <strong>"Switch to a wallet-derived secret?"</strong>
                 " You would never need a backup again - it can always be re-derived from this "
                 "wallet. But it is a "
@@ -274,7 +274,7 @@ fn MigrateBox(#[prop(into)] signals: AppSignals, busy: bool) -> impl IntoView {
                 "the old one. Export your current secret first."
             </p>
             <button
-                class="text-xs px-3 py-1.5 rounded-lg border border-amber-700 text-amber-200 hover:bg-amber-900/30 disabled:opacity-40"
+                class="text-xs px-3 py-1.5 rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-100 disabled:opacity-40"
                 disabled=busy
                 on:click=move |_: MouseEvent| {
                     crate::actions::migrate_secret_to_wallet_derived(signals.clone());
