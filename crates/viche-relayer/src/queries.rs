@@ -6,6 +6,8 @@
 
 use std::collections::HashMap;
 
+use alloy::contract::Event;
+use alloy::eips::BlockNumberOrTag;
 use alloy::network::Ethereum;
 use alloy::primitives::{Address, U256};
 use alloy::providers::Provider;
@@ -78,6 +80,24 @@ where
     })
 }
 
+/// The `PollCreated` log query, scanning from genesis.
+///
+/// The block range must be set explicitly: a filter without `fromBlock`
+/// makes `eth_getLogs` default to `"latest"`, so only a poll created in the
+/// newest block would keep its `metadata_uri`, and every poll lost it as soon
+/// as one more block was mined.
+fn poll_created_logs<T, P>(
+    contract: &IVotingManager::IVotingManagerInstance<T, P>,
+) -> Event<T, &P, IVotingManager::PollCreated>
+where
+    P: Provider<T, Ethereum>,
+    T: Transport + Clone,
+{
+    contract
+        .PollCreated_filter()
+        .from_block(BlockNumberOrTag::Earliest)
+}
+
 /// Fetch every poll's `metadataUri`, keyed by poll id, from `PollCreated`
 /// event logs.
 ///
@@ -93,7 +113,7 @@ where
     T: Transport + Clone,
 {
     let contract = IVotingManager::new(contract_address, &provider);
-    match contract.PollCreated_filter().query().await {
+    match poll_created_logs(&contract).query().await {
         Ok(logs) => logs
             .into_iter()
             .map(|(ev, _log)| (ev.pollId, ev.metadataUri))
@@ -206,4 +226,25 @@ where
         option_tallies,
         total_votes: poll.total_votes,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloy::providers::ProviderBuilder;
+
+    /// Regression: without an explicit `fromBlock`, `eth_getLogs` only looks
+    /// at the latest block, and poll titles vanished once a new block landed.
+    #[test]
+    fn poll_created_logs_scan_from_genesis() {
+        let provider = ProviderBuilder::new().on_http("http://127.0.0.1:1".parse().unwrap());
+        let contract = IVotingManager::new(Address::ZERO, &provider);
+
+        let query = poll_created_logs(&contract);
+
+        assert_eq!(
+            query.filter.block_option.get_from_block(),
+            Some(&BlockNumberOrTag::Earliest)
+        );
+    }
 }
