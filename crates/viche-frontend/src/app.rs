@@ -46,8 +46,8 @@ pub fn App() -> impl IntoView {
 #[component]
 fn Footer() -> impl IntoView {
     view! {
-        <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-600">
-            "🔒 Your secret never leaves the browser. Proofs are generated client-side."
+        <footer class="border-t border-slate-200 py-5 text-center text-xs text-slate-600">
+            "Viche · anonymous voting. Your secret never leaves the browser; proofs are generated client-side."
         </footer>
     }
 }

@@ -8,8 +8,11 @@
  * injects stylesheets at runtime, and is a third-party script inside the page
  * that handles the voter's session).
  *
- * The `brand` palette below is carried over verbatim from that inline block —
- * same ten stops, same hex values.
+ * Theme: "Civic" — a light, ballot-like look meant to read as trustworthy to
+ * voters who know nothing about cryptography. `brand` is a cobalt scale
+ * anchored on #2346d6 (brand-600, the primary action colour); `ink` is the
+ * body text colour and `paper` the page background. Onest is self-hosted,
+ * see styles/app.css.
  *
  * Content scanning covers the Rust sources because every class name in this
  * app lives inside a Leptos `view!` macro (`class="..."`), which is just a
@@ -24,17 +27,22 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          50: "#f5f3ff",
-          100: "#ede9fe",
-          200: "#ddd6fe",
-          300: "#c4b5fd",
-          400: "#a78bfa",
-          500: "#8b5cf6",
-          600: "#7c3aed",
-          700: "#6d28d9",
-          800: "#5b21b6",
-          900: "#4c1d95",
+          50: "#f3f6ff",
+          100: "#e8ecfb",
+          200: "#c9d3f6",
+          300: "#9fb0ee",
+          400: "#6b84e3",
+          500: "#3c5cdc",
+          600: "#2346d6",
+          700: "#1d3fbf",
+          800: "#1a3399",
+          900: "#1d2f7a",
         },
+        ink: "#14161c",
+        paper: "#f4f5f8",
+      },
+      fontFamily: {
+        sans: ["Onest", "ui-sans-serif", "system-ui", "sans-serif"],
       },
     },
   },

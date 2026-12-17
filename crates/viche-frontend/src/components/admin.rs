@@ -40,20 +40,20 @@ pub fn AdminPage(#[prop(into)] signals: AppSignals) -> impl IntoView {
     let manage_signals = signals.clone();
 
     view! {
-        <section class="max-w-3xl mx-auto px-4 py-8">
-            <h2 class="text-2xl font-semibold mb-6">"Poll Admin"</h2>
+        <section class="max-w-3xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+            <h2 class="text-3xl sm:text-[34px] font-extrabold tracking-tight text-ink mb-6">"Poll Admin"</h2>
 
             {move || {
                 let w = wallet.get();
                 if w.address.is_none() {
                     view! {
-                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-slate-400 text-sm">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-6 text-slate-600 text-sm">
                             "Connect the poll-admin wallet to create or close polls."
                         </div>
                     }.into_view()
                 } else if !is_admin.get() {
                     view! {
-                        <div class="bg-amber-900/30 border border-amber-800 text-amber-200 rounded-xl p-6 text-sm">
+                        <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-6 text-sm">
                             "This wallet is not the poll administrator. Connect the "
                             "VotingManager owner wallet to manage polls."
                         </div>
@@ -104,14 +104,14 @@ fn VoterRegistrationPanel(
     let is_building = move || build.get().phase == WhitelistBuildPhase::Building;
 
     view! {
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6">
-            <h3 class="text-sm font-medium text-slate-300 mb-4">"Voter Registration"</h3>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
+            <h3 class="text-base font-bold text-ink mb-4">"Voter Registration"</h3>
 
             {move || key_was_persisted.get().then(|| view! {
                 // Deleting the stored key does not un-expose it: it sat in
                 // localStorage, readable by any script on the origin, for an
                 // unknown length of time.
-                <div class="mb-4 p-3 rounded-lg bg-red-900/30 border border-red-800 text-red-200 text-sm">
+                <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
                     <strong class="block mb-1">"An admin API key was found in browser storage."</strong>
                     "Older builds saved it to localStorage, where any script on this origin "
                     "could read it. It has been deleted, but treat it as compromised and "
@@ -119,9 +119,9 @@ fn VoterRegistrationPanel(
                 </div>
             })}
 
-            <label class="block text-xs text-slate-400 mb-1">"Relayer admin API key"</label>
+            <label class="block text-xs text-slate-600 mb-1">"Relayer admin API key"</label>
             <input
-                class="w-full mb-1 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm font-mono"
+                class="w-full mb-1 px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-sm font-mono"
                 type="password"
                 // Browsers happily save a field named like a password; this
                 // credential should live in the admin's password manager by
@@ -134,7 +134,7 @@ fn VoterRegistrationPanel(
                     move |ev| s.set_admin_api_key(event_target_value(&ev))
                 }
             />
-            <p class="text-xs text-slate-500 mb-3">
+            <p class="text-xs text-slate-600 mb-3">
                 {move || if has_key() {
                     format!(
                         "Key {} loaded for this page only - never saved to browser storage.",
@@ -149,7 +149,7 @@ fn VoterRegistrationPanel(
 
             <div class="flex items-center gap-3 mb-4">
                 <button
-                    class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+                    class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100"
                     on:click={
                         let s = signals.clone();
                         move |_: MouseEvent| {
@@ -161,7 +161,7 @@ fn VoterRegistrationPanel(
                     "Refresh"
                 </button>
                 <button
-                    class="text-xs px-3 py-1.5 rounded-lg border border-red-800 text-red-300 hover:bg-red-900/30 disabled:opacity-40"
+                    class="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-40"
                     disabled=move || !has_key()
                     on:click={
                         let s = signals.clone();
@@ -170,7 +170,7 @@ fn VoterRegistrationPanel(
                 >
                     "Clear key"
                 </button>
-                <span class="text-sm text-slate-400">
+                <span class="text-sm text-slate-600">
                     {move || match (pending.get(), pending_error.get()) {
                         (_, Some(e)) => format!("Error: {e}"),
                         (Some(n), None) => format!("{n} commitment(s) pending"),
@@ -182,7 +182,7 @@ fn VoterRegistrationPanel(
             <ReviewPanel signals=signals.clone() />
 
             <button
-                class="w-full py-3 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition"
+                class="w-full min-h-[52px] rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold transition"
                 disabled=is_building
                 on:click={
                     let s = signals.clone();
@@ -202,7 +202,7 @@ fn VoterRegistrationPanel(
                         let root = b.merkle_root.unwrap_or_default();
                         let count = b.commitment_count.unwrap_or_default();
                         view! {
-                            <div class="mt-4 p-3 rounded-lg bg-emerald-900/30 border border-emerald-800 text-emerald-200 text-sm">
+                            <div class="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
                                 "Whitelist built from " {count} " voter(s). Root copied into the form below: "
                                 <span class="font-mono break-all">{root}</span>
                             </div>
@@ -211,7 +211,7 @@ fn VoterRegistrationPanel(
                     WhitelistBuildPhase::Failed => {
                         let msg = b.message.unwrap_or_else(|| "Unknown error".into());
                         view! {
-                            <div class="mt-4 p-3 rounded-lg bg-red-900/30 border border-red-800 text-red-200 text-sm">
+                            <div class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
                                 {msg}
                             </div>
                         }.into_view()
@@ -243,9 +243,9 @@ fn ReviewPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
     let is_submitting = move || review.get().phase == ReviewPhase::Submitting;
 
     view! {
-        <div class="mb-4 border border-slate-800 rounded-lg p-4 bg-slate-950/40">
-            <h4 class="text-xs font-medium text-slate-300 mb-1">"Step 1 - review registrations"</h4>
-            <p class="text-xs text-slate-500 mb-3">
+        <div class="mb-4 border border-slate-200 rounded-lg p-4 bg-paper">
+            <h4 class="text-xs font-medium text-slate-700 mb-1">"Step 1 - review registrations"</h4>
+            <p class="text-xs text-slate-600 mb-3">
                 "Registration is public, so anyone can submit a commitment. Approve only a batch "
                 "you have actually looked at - the whitelist is built from approved entries, and "
                 "a poll's Merkle root cannot be amended once it is created."
@@ -253,12 +253,12 @@ fn ReviewPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
 
             {move || match commitments.get() {
                 None => view! {
-                    <p class="text-xs text-slate-500">
+                    <p class="text-xs text-slate-600">
                         "Press \"Refresh\" to load the pending registrations for review."
                     </p>
                 }.into_view(),
                 Some(list) if list.is_empty() => view! {
-                    <p class="text-xs text-slate-500">"Nothing pending to review."</p>
+                    <p class="text-xs text-slate-600">"Nothing pending to review."</p>
                 }.into_view(),
                 Some(list) => {
                     let count = list.len();
@@ -266,9 +266,9 @@ fn ReviewPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                     let reject_signals = signals.clone();
                     view! {
                         <div>
-                            <div class="max-h-48 overflow-y-auto rounded-lg bg-slate-900 border border-slate-800 p-2 mb-3">
+                            <div class="max-h-48 overflow-y-auto rounded-lg bg-white border border-slate-200 p-2 mb-3">
                                 {list.iter().map(|c| view! {
-                                    <div class="text-[11px] font-mono text-slate-400 break-all py-0.5 border-b border-slate-800/60 last:border-0">
+                                    <div class="text-[11px] font-mono text-slate-600 break-all py-0.5 border-b border-slate-200 last:border-0">
                                         {format!("0x{:x}", c)}
                                     </div>
                                 }).collect::<Vec<_>>()}
@@ -293,7 +293,7 @@ fn ReviewPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                                     }}
                                 </button>
                                 <button
-                                    class="text-xs px-3 py-1.5 rounded-lg border border-red-800 text-red-300 hover:bg-red-900/30 disabled:opacity-40"
+                                    class="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-40"
                                     disabled=is_submitting()
                                     on:click=move |_: MouseEvent| {
                                         let key = reject_signals.admin_api_key_value();
@@ -319,13 +319,13 @@ fn ReviewPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                         // sentence, so a stale entry can be identified.
                         let unknown = r.unknown.clone();
                         view! {
-                            <div class="mt-3 p-3 rounded-lg bg-emerald-900/30 border border-emerald-800 text-emerald-200 text-xs">
+                            <div class="mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
                                 {msg}
                                 {(!unknown.is_empty()).then(|| view! {
                                     <div class="mt-2">
-                                        <span class="block mb-1 text-amber-200">"Not recognised:"</span>
+                                        <span class="block mb-1 text-amber-800">"Not recognised:"</span>
                                         {unknown.iter().map(|c| view! {
-                                            <div class="font-mono break-all text-amber-200/80">
+                                            <div class="font-mono break-all text-amber-700">
                                                 {format!("0x{:x}", c)}
                                             </div>
                                         }).collect::<Vec<_>>()}
@@ -337,7 +337,7 @@ fn ReviewPanel(#[prop(into)] signals: AppSignals) -> impl IntoView {
                     ReviewPhase::Failed => {
                         let msg = r.message.unwrap_or_else(|| "Unknown error".into());
                         view! {
-                            <div class="mt-3 p-3 rounded-lg bg-red-900/30 border border-red-800 text-red-200 text-xs">
+                            <div class="mt-3 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs">
                                 {msg}
                             </div>
                         }.into_view()
@@ -372,37 +372,37 @@ fn CreatePollForm(#[prop(into)] signals: AppSignals, merkle_root: RwSignal<Strin
     };
 
     view! {
-        <form class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-6" on:submit=on_submit>
-            <h3 class="text-sm font-medium text-slate-300 mb-4">"Create Poll"</h3>
+        <form class="bg-white border border-slate-200 rounded-2xl p-6 mb-6" on:submit=on_submit>
+            <h3 class="text-base font-bold text-ink mb-4">"Create Poll"</h3>
 
-            <label class="block text-xs text-slate-400 mb-1">"Merkle root (0x… 32 bytes)"</label>
+            <label class="block text-xs text-slate-600 mb-1">"Merkle root (0x… 32 bytes)"</label>
             <input
-                class="w-full mb-3 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm font-mono"
+                class="w-full mb-3 px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-sm font-mono"
                 placeholder="0x..."
                 prop:value=merkle_root
                 on:input=move |ev| merkle_root.set(event_target_value(&ev))
             />
 
-            <label class="block text-xs text-slate-400 mb-1">"Number of options"</label>
+            <label class="block text-xs text-slate-600 mb-1">"Number of options"</label>
             <input
-                class="w-full mb-3 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm"
+                class="w-full mb-3 px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-sm"
                 type="number"
                 min="2"
                 prop:value=num_options
                 on:input=move |ev| num_options.set(event_target_value(&ev))
             />
 
-            <label class="block text-xs text-slate-400 mb-1">"Voting deadline"</label>
+            <label class="block text-xs text-slate-600 mb-1">"Voting deadline"</label>
             <input
-                class="w-full mb-3 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm"
+                class="w-full mb-3 px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-sm"
                 type="datetime-local"
                 prop:value=deadline
                 on:input=move |ev| deadline.set(event_target_value(&ev))
             />
 
-            <label class="block text-xs text-slate-400 mb-1">"Poll question / description"</label>
+            <label class="block text-xs text-slate-600 mb-1">"Poll question / description"</label>
             <input
-                class="w-full mb-4 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm"
+                class="w-full mb-4 px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-sm"
                 placeholder="e.g. Should we adopt proposal X? (Yes / No)"
                 prop:value=metadata_uri
                 on:input=move |ev| metadata_uri.set(event_target_value(&ev))
@@ -410,7 +410,7 @@ fn CreatePollForm(#[prop(into)] signals: AppSignals, merkle_root: RwSignal<Strin
 
             <button
                 type="submit"
-                class="w-full py-3 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition"
+                class="w-full min-h-[52px] rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold transition"
                 disabled=is_busy()
             >
                 {move || match tx.get().phase {
@@ -432,8 +432,8 @@ fn ManagePolls(#[prop(into)] signals: AppSignals) -> impl IntoView {
     let tx = signals.admin_close;
 
     view! {
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-            <h3 class="text-sm font-medium text-slate-300 mb-4">"Manage Polls"</h3>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6">
+            <h3 class="text-base font-bold text-ink mb-4">"Manage Polls"</h3>
 
             {move || {
                 let Some(list) = polls.get() else {
@@ -441,7 +441,7 @@ fn ManagePolls(#[prop(into)] signals: AppSignals) -> impl IntoView {
                 };
                 if list.is_empty() {
                     return view! {
-                        <div class="text-slate-500 text-sm">"No polls have been created yet."</div>
+                        <div class="text-slate-600 text-sm">"No polls have been created yet."</div>
                     }.into_view();
                 }
                 list.iter().map(|p| {
@@ -452,10 +452,10 @@ fn ManagePolls(#[prop(into)] signals: AppSignals) -> impl IntoView {
                     let is_busy = move || tx.get().phase == AdminTxPhase::Submitting;
 
                     view! {
-                        <div class="flex items-center justify-between py-2 border-b border-slate-800 last:border-0">
-                            <span class="text-sm text-slate-300">"Poll #" {poll_id.clone()}</span>
+                        <div class="flex items-center justify-between py-2 border-b border-slate-200 last:border-0">
+                            <span class="text-sm text-slate-700">"Poll #" {poll_id.clone()}</span>
                             <button
-                                class="text-xs px-3 py-1.5 rounded-lg border border-red-800 text-red-300 hover:bg-red-900/30 disabled:opacity-40 disabled:cursor-not-allowed"
+                                class="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
                                 disabled=move || !active || is_busy()
                                 on:click=move |_: MouseEvent| {
                                     crate::actions::submit_close_poll(s.clone(), pid_for_click.clone());
@@ -486,7 +486,7 @@ fn AdminTxFeedback(
                 AdminTxPhase::Done => {
                     let hash = s.tx_hash.unwrap_or_default();
                     view! {
-                        <div class="mt-4 p-3 rounded-lg bg-emerald-900/30 border border-emerald-800 text-emerald-200 text-sm">
+                        <div class="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
                             {success_prefix}
                             <span class="font-mono break-all">{hash}</span>
                         </div>
@@ -495,7 +495,7 @@ fn AdminTxFeedback(
                 AdminTxPhase::Failed => {
                     let msg = s.message.unwrap_or_else(|| "Unknown error".into());
                     view! {
-                        <div class="mt-4 p-3 rounded-lg bg-red-900/30 border border-red-800 text-red-200 text-sm">
+                        <div class="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
                             {msg}
                         </div>
                     }.into_view()

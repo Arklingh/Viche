@@ -21,9 +21,9 @@ pub fn RegisterPage(#[prop(into)] signals: AppSignals) -> impl IntoView {
     let is_busy = move || register.get().phase == RegisterPhase::Submitting;
 
     view! {
-        <section class="max-w-2xl mx-auto px-4 py-8">
-            <h2 class="text-2xl font-semibold mb-2">"Register to Vote"</h2>
-            <p class="text-sm text-slate-400 mb-6">
+        <section class="max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+            <h2 class="text-3xl sm:text-[34px] font-extrabold tracking-tight text-ink mb-2">"Register to Vote"</h2>
+            <p class="text-[15px] text-slate-600 mb-6">
                 "Submit your identity commitment now so the poll admin can include you in "
                 "the next poll's whitelist. Your secret never leaves this browser — only its "
                 "one-way hash is sent."
@@ -42,16 +42,16 @@ pub fn RegisterPage(#[prop(into)] signals: AppSignals) -> impl IntoView {
             {move || {
                 if wallet.get().address.is_none() {
                     view! {
-                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-slate-400 text-sm">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-6 text-slate-600 text-sm">
                             "Connect your wallet to register."
                         </div>
                     }.into_view()
                 } else {
                     let click_signals = signals.clone();
                     view! {
-                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-6">
                             <button
-                                class="w-full py-3 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition"
+                                class="w-full min-h-[56px] rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[17px] font-bold transition"
                                 disabled=is_busy()
                                 on:click=move |_| crate::actions::register_to_vote(click_signals.clone())
                             >
@@ -64,7 +64,7 @@ pub fn RegisterPage(#[prop(into)] signals: AppSignals) -> impl IntoView {
                                     RegisterPhase::Done => {
                                         let total = r.total_pending.unwrap_or_default();
                                         view! {
-                                            <div class="mt-4 p-3 rounded-lg bg-emerald-900/30 border border-emerald-800 text-emerald-200 text-sm">
+                                            <div class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
                                                 "Registered! "
                                                 {total} " commitment(s) are currently pending for the next poll."
                                             </div>
@@ -73,7 +73,7 @@ pub fn RegisterPage(#[prop(into)] signals: AppSignals) -> impl IntoView {
                                     RegisterPhase::Failed => {
                                         let msg = r.message.unwrap_or_else(|| "Unknown error".into());
                                         view! {
-                                            <div class="mt-4 p-3 rounded-lg bg-red-900/30 border border-red-800 text-red-200 text-sm">
+                                            <div class="mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
                                                 {msg}
                                             </div>
                                         }.into_view()
